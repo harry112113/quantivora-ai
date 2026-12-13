@@ -1,3 +1,4 @@
+
 {
   "expo": {
     "name": "Quantivora AI",
@@ -7,6 +8,11 @@
     "userInterfaceStyle": "dark",
     "splash": {
       "backgroundColor": "#080812"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "bc822e28-6638-490d-bc45-0d791b7f6395"
+      }
     },
     "android": {
       "package": "com.quantivora.ai",
