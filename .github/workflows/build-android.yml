@@ -1,5 +1,4 @@
 
-
 name: Quantivora Android APK Build
 
 on:
@@ -17,12 +16,28 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install dependencies
         run: npm install
 
       - name: Build APK with Expo EAS
-        run: npx eas-cli build --platform android --profile preview --non-interactive
+        run: npx eas-cli build --platform android --profile preview --non-interactive --wait --json > build-result.json
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Download APK from Expo
+        run: |
+          APK_URL=$(node -e "const r=require('./build-result.json'); const b=Array.isArray(r)?r[0]:r; console.log(b.artifacts?.buildUrl || b.artifacts?.applicationArchiveUrl || '')")
+          if [ -z "$APK_URL" ]; then
+            echo "APK URL not found"
+            exit 1
+          fi
+          curl -L "$APK_URL" -o Quantivora.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Quantivora-Android-APK
+          path: Quantivora.apk
+          retention-days: 30
